@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sithara</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky slim header, hero with highlighter headline, filter chips, product grid, ordering steps, contact footer */
+:root{
+  --bg:#FCFAFF; --surface:#FFFFFF; --ink:#2A1740; --muted:#6B5C80; --line:#E8E0F2;
+  --pink:#D6336C; --gold:#FFB703; --teal:#0F9D8A; --violet:#5B3DF5;
+  --wa:#15803D; --on-wa:#FFFFFF; --on-ink:#FFFFFF;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#150E20; --surface:#1F1630; --ink:#F6F0FF; --muted:#B7A8CC; --line:#352848;
+    --pink:#FF6B9D; --gold:#FFC93C; --teal:#3FD0BC; --violet:#9B8CFF;
+    --wa:#22C55E; --on-wa:#052E16; --on-ink:#150E20; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#150E20; --surface:#1F1630; --ink:#F6F0FF; --muted:#B7A8CC; --line:#352848;
+  --pink:#FF6B9D; --gold:#FFC93C; --teal:#3FD0BC; --violet:#9B8CFF;
+  --wa:#22C55E; --on-wa:#052E16; --on-ink:#150E20; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;margin:0;text-wrap:balance}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.5rem;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:var(--pink)}.dots i:nth-child(2){background:var(--gold)}.dots i:nth-child(3){background:var(--teal)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;border:2px solid transparent;font:700 .95rem var(--font-body);text-decoration:none;cursor:pointer;min-height:44px}
+.btn:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.btn-wa{background:var(--wa);color:var(--on-wa)}
+.btn-ig{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn-sm{padding:8px 14px;font-size:.88rem;min-height:40px}
+
+.hero{padding-block:48px 36px}
+.hero h1{font-size:clamp(2.4rem,9vw,4.6rem);font-weight:800;max-width:14ch}
+.hero h1 mark{background:linear-gradient(transparent 58%,var(--gold) 58% 92%,transparent 92%);color:inherit;padding:0 .08em}
+.hero p{color:var(--muted);font-size:1.15rem;max-width:34ch;margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+
+.shop{padding-block:16px 40px}
+.shop-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.shop-head h2{font-size:clamp(1.7rem,5vw,2.3rem);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:700 .9rem var(--font-body);padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tile{aspect-ratio:1/1;max-width:100%;display:grid;place-items:center}
+.tile svg{width:62%;height:auto}
+.info{padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cat{font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.name{font-family:var(--font-display);font-weight:600;font-size:1.15rem;line-height:1.2;margin-top:2px}
+.price{font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;flex-wrap:wrap}
+
+.steps{background:var(--surface);border-block:1px solid var(--line);padding-block:44px}
+.steps h2{font-size:clamp(1.6rem,5vw,2.1rem);font-weight:800;margin-bottom:22px}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;flex-direction:column;gap:6px;min-width:0}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 1rem var(--font-display);background:var(--gold);color:#2A1740}
+.steps li strong{font-family:var(--font-display);font-size:1.1rem}
+.steps li span{color:var(--muted)}
+
+footer{padding-block:44px 56px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between}
+footer h2{font-size:1.6rem;font-weight:800;margin-bottom:8px}
+footer p{margin:0 0 4px;color:var(--muted)}
+footer .links{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.copy{width:100%;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:18px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .15s ease}.card:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Sithara</div>
+    <a class="btn btn-wa btn-sm" data-wa href="#" target="_blank" rel="noopener">WhatsApp us</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Colour for <mark>every day</mark></h1>
+      <p>Ladies and kids wear that is easy, bright and made for daily life.</p>
+      <div class="cta">
+        <a class="btn btn-wa" data-wa href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+        <a class="btn btn-ig" data-ig href="#" target="_blank" rel="noopener">See us on Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="wrap">
+      <div class="shop-head">
+        <h2>Our collection</h2>
+        <div class="chips" role="group" aria-label="Filter by category">
+          <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-f="Ladies" aria-pressed="false">Ladies</button>
+          <button class="chip" type="button" data-f="Kids" aria-pressed="false">Kids</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="wrap">
+      <h2>How to order</h2>
+      <ol>
+        <li><strong>Pick your piece</strong><span>Browse the collection and tap Order on the one you like.</span></li>
+        <li><strong>Message us</strong><span>WhatsApp opens with the item filled in. Add your size and colour.</span></li>
+        <li><strong>We confirm and ship</strong><span>We reply with payment details and delivery time.</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h2>Say hello</h2>
+      <p>Questions about sizes or custom orders? Message us.</p>
+    </div>
+    <div class="links">
+      <a class="btn btn-wa btn-sm" data-wa href="#" target="_blank" rel="noopener">WhatsApp: <span data-wa-text></span></a>
+      <a class="btn btn-ig btn-sm" data-ig href="#" target="_blank" rel="noopener">Instagram: <span data-ig-text></span></a>
+    </div>
+    <div class="copy">&copy; Sithara. Ladies and kids wear.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Edit these two lines with your real details
+  var WA_NUMBER = "919999999999";   // country code + number, no + or spaces
+  var IG_HANDLE = "sithara";        // your Instagram username
+
+  var products = [
+    {n:"Cotton Kurti",c:"Ladies",p:799,t:"dress",col:"#D6336C",bg:"#FFE3EE"},
+    {n:"Printed Co-ord Set",c:"Ladies",p:1299,t:"top",col:"#0F9D8A",bg:"#D9F5F0"},
+    {n:"Palazzo Pants",c:"Ladies",p:549,t:"pants",col:"#5B3DF5",bg:"#E6E0FF"},
+    {n:"Block-print Dupatta",c:"Ladies",p:399,t:"scarf",col:"#E58A00",bg:"#FFF0CC"},
+    {n:"Twirl Frock",c:"Kids",p:599,t:"dress",col:"#F2547D",bg:"#FFE6EC"},
+    {n:"Tee and Shorts Set",c:"Kids",p:449,t:"top",col:"#1B8FD6",bg:"#DDF0FF"},
+    {n:"Denim Pinafore",c:"Kids",p:549,t:"dress",col:"#3B5BDB",bg:"#E3E8FF"},
+    {n:"Festive Kurta Set",c:"Kids",p:699,t:"top",col:"#E58A00",bg:"#FFF0CC"}
+  ];
+  var shapes = {
+    dress:'<path d="M46 14 L60 26 L74 14 L86 34 L75 42 L90 108 H30 L45 42 L34 34 Z"/>',
+    top:'<path d="M40 18 L60 27 L80 18 L106 38 L91 54 L82 47 V104 H38 V47 L29 54 L14 38 Z"/>',
+    pants:'<path d="M36 14 H84 L92 108 H67 L60 56 L53 108 H28 Z"/>',
+    scarf:'<path d="M12 34 Q36 14 60 34 T108 34 V86 Q84 106 60 86 T12 86 Z"/>'
+  };
+  function inr(v){return "₹"+v.toLocaleString("en-IN");}
+  function waLink(msg){return "https://wa.me/"+WA_NUMBER+(msg?"?text="+encodeURIComponent(msg):"");}
+
+  var grid = document.getElementById("grid");
+  function render(filter){
+    var html = "";
+    products.forEach(function(x){
+      if(filter!=="all" && x.c!==filter) return;
+      var link = waLink("Hi Sithara, I would like to order: "+x.n+" ("+inr(x.p)+"). Size: ");
+      html += '<article class="card">'
+        + '<div class="tile" style="background:'+x.bg+'"><svg viewBox="0 0 120 120" role="img" aria-label="'+x.n+'" fill="'+x.col+'">'+shapes[x.t]+'<circle cx="60" cy="70" r="5" fill="#fff" opacity=".7"/><circle cx="48" cy="86" r="3.5" fill="#fff" opacity=".7"/><circle cx="72" cy="86" r="3.5" fill="#fff" opacity=".7"/></svg></div>'
+        + '<div class="info"><div><div class="cat">'+x.c+'</div><div class="name">'+x.n+'</div></div>'
+        + '<div class="row"><span class="price">'+inr(x.p)+'</span>'
+        + '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+link+'">Order</a></div></div></article>';
+    });
+    grid.innerHTML = html;
+  }
+  render("all");
+
+  document.querySelectorAll(".chip").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".chip").forEach(function(o){o.setAttribute("aria-pressed", o===b ? "true":"false");});
+      render(b.getAttribute("data-f"));
+    });
+  });
+
+  document.querySelectorAll("[data-wa]").forEach(function(a){
+    a.href = waLink("Hi Sithara, I would like to know more about your collection.");
+  });
+  document.querySelectorAll("[data-ig]").forEach(function(a){
+    a.href = "https://instagram.com/"+IG_HANDLE;
+  });
+  var num = "+"+WA_NUMBER.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
+  document.querySelectorAll("[data-wa-text]").forEach(function(s){s.textContent = num;});
+  document.querySelectorAll("[data-ig-text]").forEach(function(s){s.textContent = "@"+IG_HANDLE;});
+})();
+</script>
+
+</body>
+</html>
